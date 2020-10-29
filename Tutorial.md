@@ -37,7 +37,7 @@ cd $BGW_HOME/test/backend
 docker-compose -f docker-compose-tutorial.yml up -d
 ```
 
-This will start up the  [LinkSmart Service Catalog](https://docs.linksmart.eu/display/SC), a  [dummy REST service](https://cloud.docker.com/u/janniswarnat/repository/docker/janniswarnat/helloworld-express-app), a  [Mosquitto](https://mosquitto.org/) MQTT broker and a  [WebSocket dummy application](https://hub.docker.com/r/ksdn117/web-socket-test/).
+This will start up the  [LinkSmart Service Catalog](https://github.com/linksmart/service-catalog), a  [dummy REST service](https://cloud.docker.com/u/janniswarnat/repository/docker/janniswarnat/helloworld-express-app), a  [Mosquitto](https://mosquitto.org/) MQTT broker and a  [WebSocket dummy application](https://hub.docker.com/r/ksdn117/web-socket-test/).
 
 ## Start up the Border Gateway
 
@@ -50,7 +50,7 @@ The `bgw-external-interface` service will listen on port 8443 for https connecti
 
 ## Performing HTTP methods
 
-Note that in Border Gateway´s configuration file `$BGW_HOME/test/tutorial/config.toml` we define rule `HTTPS/GET/#` to be used for anonymous requests (more on authorization rules  [here](https://docs.linksmart.eu/display/BGW/Authentication+and+Authorization)):
+Note that in Border Gateway´s configuration file `$BGW_HOME/test/tutorial/config.toml` we define rule `HTTPS/GET/#` to be used for anonymous requests (more on authorization rules [Authentication and Authorization](Authentication and Authorization)):
 
 ```
 [...]   
@@ -122,7 +122,7 @@ curl -v --cacert $BGW_HOME/certs/CA.pem -X PUT https://bgw-ssl:8443/sc/helloworl
 
 ## Address translation
 
-Note that when we registered the dummy REST service with Service catalog, we gave the internal API address [http://helloworld-express-app:8080](http://helloworld-express-app:8080/) in the body of the PUT request. When we check [https://bgw-ssl:8443/sc/helloworld](https://bgw-ssl:8443/sc/helloworld)  though, we see API address [https://bgw-ssl:8443/helloworld](https://bgw-ssl:8443/helloworld). This is done by Border Gateway´s  [address translation](https://docs.linksmart.eu/display/BGW/Address+translation). HTTP responses are inspected for internal addresses of the IoT network and these are being translated into addresses that are accessible externally via Border Gateway. The same goes for the broker address shown at [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker). It was originally registered in the Service Catalog config file as tcp://mosquitto:1883 and is being translated by Border Gateway for external access.
+Note that when we registered the dummy REST service with Service catalog, we gave the internal API address [http://helloworld-express-app:8080](http://helloworld-express-app:8080/) in the body of the PUT request. When we check [https://bgw-ssl:8443/sc/helloworld](https://bgw-ssl:8443/sc/helloworld)  though, we see API address [https://bgw-ssl:8443/helloworld](https://bgw-ssl:8443/helloworld). This is done by Border Gateway's  [Address Translation](Address Translation). HTTP responses are inspected for internal addresses of the IoT network and these are being translated into addresses that are accessible externally via Border Gateway. The same goes for the broker address shown at [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker). It was originally registered in the Service Catalog config file as tcp://mosquitto:1883 and is being translated by Border Gateway for external access.
 
 ## Accessing the MQTT broker
 
