@@ -11,7 +11,7 @@ The LinkSmart Border Gateway provides a single point of entry into an  Internet 
 -   HTTP request forwarding to internal services according to location definitions (e.g. a request to `https://iot.linksmart.eu/<location>` can be forwarded to localhost or any other host protected by the Border Gateway on the correct port).
 -   Address translation for HTTP requests, i.e. internal IoT-AS addresses in HTTP responses can be translated to external addresses that the requester is able to connect to.
 
-![](https://docs.linksmart.eu/download/attachments/7667901/figure.png?version=1&modificationDate=1567071645000&api=v2)
+![](figures/figure.png)
 
 Getting Started
 
