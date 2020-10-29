@@ -59,7 +59,7 @@ let ws = new WebSocket("wss://<your_domain>:<your_port>/<your_path>?basic_auth=<
 
 # Authorization
 
-Border Gateway also offers some basic authorization capabilities. Authorization rules are defined as user and / or group attributes in the OpenID Connect Provider´s backend (see  [deployment](https://docs.linksmart.eu/display/BGW/Deployment)).
+Border Gateway also offers some basic authorization capabilities. Authorization rules are defined as user and / or group attributes in the OpenID Connect Provider´s backend (see  [Deployment](Deployment)).
 
 ## Rule Syntax
 
