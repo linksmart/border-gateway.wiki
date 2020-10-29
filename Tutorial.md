@@ -84,7 +84,7 @@ So you should be able to access page [https://bgw-ssl:8443/sc/main_broker](https
     },
     "docs": null,
     "meta": {
-        registrator: "2e2714b4-eb7f-4694-8422-3ceaee763199"
+        "registrator": "2e2714b4-eb7f-4694-8422-3ceaee763199"
     },
     "ttl": 600,
     "created": "2019-08-19T05:52:12.0872489Z",
