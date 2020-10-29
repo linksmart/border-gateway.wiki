@@ -19,4 +19,4 @@ Getting Started
 -   [Deployment](Deployment)
 -   [Authentication and Authorization](Authentication-and-Authorization)
 -   [Address Translation](Address-Translation)
--   [BGW Auth Service Open API documentation](#)
+-   [BGW Auth Service Open API documentation (Swagger UI)](https://linksmart.github.io/swagger-ui/dist/?url=https://raw.githubusercontent.com/linksmart/border-gateway/master/docs/auth-service-openapi.yaml)
