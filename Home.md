@@ -15,8 +15,8 @@ The LinkSmart Border Gateway provides a single point of entry into an  Internet 
 
 Getting Started
 
--   [Tutorial](https://docs.linksmart.eu/display/BGW/Tutorial)
--   [Deployment](https://docs.linksmart.eu/display/BGW/Deployment)
--   [Authentication and Authorization](https://docs.linksmart.eu/display/BGW/Authentication+and+Authorization)
--   [Address translation](https://docs.linksmart.eu/display/BGW/Address+translation)
--   [BGW Auth Service Open API documentation](https://docs.linksmart.eu/display/BGW/Border+Gateway+Auth+Service+OpenAPI+documentation)
+-   [Tutorial](Tutorial)
+-   [Deployment](Deployment)
+-   [Authentication and Authorization](Authentication-and-Authorization)
+-   [Address Translation](Address-Translation)
+-   [BGW Auth Service Open API documentation](#)
