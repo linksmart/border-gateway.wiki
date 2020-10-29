@@ -67,7 +67,7 @@ So we allow read-only anonymous HTTPS requests. Also we configured the path `/sc
 [...]
 # Configuration of location / path sc
 [http-proxy.domains."bgw-ssl".sc]
-# Local address to foward requests to
+# Local address to forward requests to
 local_address = "http://sc:8082"
 [...]
 ```
@@ -76,20 +76,20 @@ So you should be able to access page [https://bgw-ssl:8443/sc/main_broker](https
 
 ```json
 {
-    id: "main_broker",
-    description: "MQTT Broker",
-    name: "_mqtt._tcp",
-    apis: {
-        MQTT: "ssl://bgw-ssl:8883"
+    "id": "main_broker",
+    "description": "MQTT Broker",
+    "name": "_mqtt._tcp",
+    "apis": {
+        "MQTT": "ssl://bgw-ssl:8883"
     },
-    docs: null,
-    meta: {
+    "docs": null,
+    "meta": {
         registrator: "2e2714b4-eb7f-4694-8422-3ceaee763199"
     },
-    ttl: 600,
-    created: "2019-08-19T05:52:12.0872489Z",
-    updated: "2019-08-19T06:52:12.0978012Z",
-    expires: "2019-08-19T07:02:12.0978012Z"
+    "ttl": 600,
+    "created": "2019-08-19T05:52:12.0872489Z",
+    "updated": "2019-08-19T06:52:12.0978012Z",
+    "expires": "2019-08-19T07:02:12.0978012Z"
 }
 ```
 
@@ -161,27 +161,27 @@ Subscribed (mid: 1): 0
 
 We can use the tool `[wscat](https://github.com/websockets/wscat)` to test a connection via WebSocket. Anonymous access is not allowed:
 
-`wscat --ca $BGW_HOME``/certs/CA``.pem --connect wss:``//bgw-ssl``:9002/`
-
-`connected (press CTRL+C to quit)`
-
-`disconnected (code: 1008)`
+```bash
+wscat --ca $BGW_HOME/certs/CA.pem --connect wss://bgw-ssl:9002/
+connected (press CTRL+C to quit)
+disconnected (code: 1008)
+```
 
 User  `tutorial`  has authorization rule `WS/CONNECT/+/+/#` , so connecting is allowed:
 
-`wscat --ca $BGW_HOME/certs/CA.pem --connect wss:``//bgw-ssl:9002/?basic_auth=dHV0b3JpYWw6dHV0b3JpYWw`
-
-`connected (press CTRL+C to quit)`
-
-`< Received ping`
+```bash
+wscat --ca $BGW_HOME/certs/CA.pem --connect wss://bgw-ssl:9002/?basic_auth=dHV0b3JpYWw6dHV0b3JpYWw
+connected (press CTRL+C to quit)
+< Received ping
+```
 
 You can also retrieve an access token as described above and provide it like this:
 
-`wscat --ca $BGW_HOME``/certs/CA``.pem --connect wss:``//bgw-ssl``:9002/?access_token=<access_token>`
-
-`connected (press CTRL+C to quit)`
-
-`< Received` `ping`
+```
+wscat --ca $BGW_HOME/certs/CA.pem --connect wss://bgw-ssl:9002/?access_token=<access_token>
+connected (press CTRL+C to quit)
+< Received ping
+```
 
 When you try to send or receive data, you will be disconnected as soon as the token lifespan is over.
 
@@ -189,31 +189,35 @@ When you try to send or receive data, you will be disconnected as soon as the to
 
 ### HTTP
 
-Let´s say you want to limit access for user `tutorial` to [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker) only and disallow all other paths. First we need to disallow anonymous access completely. To do this, comment out the `anonymous_bgw_rules` definition for the default OpenID Connect provider in  `config.toml` :
+Let's say you want to limit access for user `tutorial` to [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker) only and disallow all other paths. First we need to disallow anonymous access completely. To do this, comment out the `anonymous_bgw_rules` definition for the default OpenID Connect provider in  `config.toml` :
 
-`[``auth-service.openid_connect_providers.default``]`
-
-`[``...``]`
-
-`#anonymous_bgw_rules = "HTTPS/GET/#"`
+```
+[auth-service.openid_connect_providers.default]
+[...]
+#anonymous_bgw_rules = "HTTPS/GET/#"
+```
 
 We need to restart Border Gateway for the change to take effect.
 
-`cd`  `$BGW_HOME``/test/tutorial`
-
-`docker-compose -f docker-compose-tutorial.yml restart bgw-ssl`
+```bash
+cd $BGW_HOME/test/tutorial
+docker-compose -f docker-compose-tutorial.yml restart bgw-ssl
+```
 
 When trying to open [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker) in the browser, anonymous access is not allowed and you will be forwarded to the Keycloak login page. Log in there with `tutorial / tutorial` and you will be redirected to [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker).
 
 Now log in to [https://openid-ssl/auth/admin/](https://openid-ssl/auth/admin/) as `keycloak / keycloak`. Go to Realm1, Users, Edit user `tutorial`, Attributes and replace the value of key `bgw_rules` with value
 
-`HTTPS/+/bgw-ssl/8443/sc/main_broker`
+```
+HTTPS/+/bgw-ssl/8443/sc/main_broker
+```
 
 Make sure to hit the Save button. This will not take effect immediately, since the access tokens are cached in redis (default lifespan in Keycloak is five minutes). To speed things up, just restart redis:
 
-`cd`  `$BGW_HOME``/test/tutorial`
-
-`docker-compose -f docker-compose-tutorial.yml restart redis`
+```
+cd $BGW_HOME/test/tutorial
+docker-compose -f docker-compose-tutorial.yml restart redis
+```
 
 You can now try out that access to [https://bgw-ssl:8443/sc](https://bgw-ssl:8443/sc) is forbidden or user  `tutorial` , yet all http methods are allowed for path [https://bgw-ssl:8443/sc/main_broker](https://bgw-ssl:8443/sc/main_broker).
 
@@ -221,85 +225,77 @@ You can now try out that access to [https://bgw-ssl:8443/sc](https://bgw-ssl:844
 
 We want to limit subscription rights of user `tutorial` to a certain topic. Let´s log into Keycloak Admin Console again and change the value of key `bgw_rules` to
 
-`HTTPS/+/bgw-ssl/8443/sc/main_broker MQTT/CON/mosquitto/1883/# MQTT/SUB/mosquitto/1883/tutorial`
+```
+HTTPS/+/bgw-ssl/8443/sc/main_broker MQTT/CON/mosquitto/1883/# MQTT/SUB/mosquitto/1883/tutorial
+```
 
 Since bgw-mqtt-proxy service is not aware of bgw-external-interface service, we need to use the broker´s internal hostname and port in the rule definition. Hit the Save button and restart redis:
 
-`cd`  `$BGW_HOME``/test/tutorial`
-
-`docker-compose -f docker-compose-tutorial.yml restart redis`
+```bash
+cd $BGW_HOME/test/tutorial
+docker-compose -f docker-compose-tutorial.yml restart redis
+```
 
 Now `tutorial` is allowed to connect and subscribe to topic `tutorial`:
 
-`mosquitto_sub -h bgw-ssl -p 8883 -d -t` `'tutorial'`  `--cafile $BGW_HOME``/certs/CA``.pem -u tutorial -P tutorial`
-
-`Client mosqsub|1391-imagon sending CONNECT`
-
-`Client mosqsub|1391-imagon received CONNACK`
-
-`Client mosqsub|1391-imagon sending SUBSCRIBE (Mid: 1, Topic: tutorial, QoS: 0)`
-
-`Client mosqsub|1391-imagon received SUBACK`
-
-`Subscribed (mid: 1): 0`
+```
+mosquitto_sub -h bgw-ssl -p 8883 -d -t 'tutorial' --cafile $BGW_HOME/certs/CA.pem -u tutorial -P tutorial
+Client mosqsub|1391-imagon sending CONNECT
+Client mosqsub|1391-imagon received CONNACK
+Client mosqsub|1391-imagon sending SUBSCRIBE (Mid: 1, Topic: tutorial, QoS: 0)
+Client mosqsub|1391-imagon received SUBACK
+Subscribed (mid: 1): 0
+```
 
 But the user is not allowed to subscribe to any other topic:
 
-`mosquitto_sub -h bgw-ssl -p 8883 -d -t` `'other'`  `--cafile $BGW_HOME/certs/CA.pem -u tutorial -P tutorial`
-
-`Client mosqsub|1396-imagon sending CONNECT`
-
-`Client mosqsub|1396-imagon received CONNACK`
-
-`Client mosqsub|1396-imagon sending SUBSCRIBE (Mid: 1, Topic: other, QoS: 0)`
-
-`Client mosqsub|1396-imagon received SUBACK`
-
-`Subscribed (mid: 1): 128`
+```bash
+mosquitto_sub -h bgw-ssl -p 8883 -d -t 'other' --cafile $BGW_HOME/certs/CA.pem -u tutorial -P tutorial
+Client mosqsub|1396-imagon sending CONNECT
+Client mosqsub|1396-imagon received CONNACK
+Client mosqsub|1396-imagon sending SUBSCRIBE (Mid: 1, Topic: other, QoS: 0)
+Client mosqsub|1396-imagon received SUBACK
+Subscribed (mid: 1): 128
+```
 
 Note that the return code in the `SUBACK` is 128 which represents failure. So you will not receive messages published on this topic.
 
-Now let´s have a look at publications. First subscribe to topic `tutorial` again:
+Now let's have a look at publications. First subscribe to topic `tutorial` again:
 
-`mosquitto_sub -h bgw-ssl -p 8883 -d -t` `'tutorial'`  `--cafile $BGW_HOME``/certs/CA``.pem -u tutorial -P tutorial`
-
-`Client mosqsub|1391-imagon sending CONNECT`
-
-`Client mosqsub|1391-imagon received CONNACK`
-
-`Client mosqsub|1391-imagon sending SUBSCRIBE (Mid: 1, Topic: tutorial, QoS: 0)`
-
-`Client mosqsub|1391-imagon received SUBACK`
-
-`Subscribed (mid: 1): 0`
+```
+mosquitto_sub -h bgw-ssl -p 8883 -d -t 'tutorial' --cafile $BGW_HOME/certs/CA.pem -u tutorial -P tutorial
+Client mosqsub|1391-imagon sending CONNECT
+Client mosqsub|1391-imagon received CONNACK
+Client mosqsub|1391-imagon sending SUBSCRIBE (Mid: 1, Topic: tutorial, QoS: 0)
+Client mosqsub|1391-imagon received SUBACK
+Subscribed (mid: 1): 0
+```
 
 Now open another console windows and publish something:
 
-`mosquitto_pub -h bgw-ssl -p 8883 -d -t` `'tutorial'`  `-m` `'hello'`  `-q 2 --cafile $BGW_HOME``/certs/CA``.pem -u tutorial -P tutorial`
-
-`Client mosqpub|1461-imagon sending CONNECT`
-
-`Client mosqpub|1461-imagon received CONNACK`
-
-`Client mosqpub|1461-imagon sending PUBLISH (d0, q2, r0, m1,` `'tutorial'``, ... (5 bytes))`
-
-`Client mosqpub|1461-imagon received PUBREC (Mid: 1)`
-
-`Client mosqpub|1461-imagon sending PUBREL (Mid: 1)`
-
-`Client mosqpub|1461-imagon received PUBCOMP (Mid: 1)`
-
-`Client mosqpub|1461-imagon sending DISCONNECT`
+```
+mosquitto_pub -h bgw-ssl -p 8883 -d -t 'tutorial' -m 'hello' -q 2 --cafile $BGW_HOME/certs/CA.pem -u tutorial -P tutorial
+Client mosqpub|1461-imagon sending CONNECT
+Client mosqpub|1461-imagon received CONNACK
+Client mosqpub|1461-imagon sending PUBLISH (d0, q2, r0, m1, 'tutorial', ... (5 bytes))
+Client mosqpub|1461-imagon received PUBREC (Mid: 1)
+Client mosqpub|1461-imagon sending PUBREL (Mid: 1)
+Client mosqpub|1461-imagon received PUBCOMP (Mid: 1)
+Client mosqpub|1461-imagon sending DISCONNECT
+```
 
 There is no standard way of telling a publisher that his publication is not allowed so from the publisher´s perspective, everything looks fine. Note though that the subscriber will not receive the message as it is not actually published but dropped by the Border Gateway. Now allow any MQTT method for the topic and user `tutorial:`
 
-`HTTPS/+/bgw-ssl/8443/sc/main_broker MQTT/CON/mosquitto/1883/# MQTT/+/mosquitto/1883/tutorial`
+```
+HTTPS/+/bgw-ssl/8443/sc/main_broker MQTT/CON/mosquitto/1883/# MQTT/+/mosquitto/1883/tutorial
+```
 
 Restart redis again:
 
-`cd`  `$BGW_HOME``/test/tutorial`
-
-`docker-compose -f docker-compose-tutorial.yml restart redis`
+```bash
+cd $BGW_HOME/test/tutorial
+docker-compose -f docker-compose-tutorial.yml restart redis
+```
 
 Now publish again and you will see that the subscriber receives the message as a publication to topic `tutorial` is allowed for user `tutorial`.
 
@@ -307,22 +303,34 @@ Now publish again and you will see that the subscriber receives the message as a
 
 You can configure the Border Gateway to demand a client certificate for the TLS connection to be established. Change the following line in `$BGW_HOME/test/tutorial/config.toml`:
 
-`request_client_cert =` `true`
+```
+request_client_cert = true
+```
 
 Just for demonstrating this, give the following rule to user `tutorial` in Keycloak:
 
-`HTTPS/# MQTT/# WS/#`
+```
+HTTPS/# MQTT/# WS/#
+```
 
 Restart the Border Gateway and Redis for the change to take effect:
 
-`cd`  `$BGW_HOME``/test/tutorial`
-
-`docker-compose -f docker-compose-tutorial.yml restart bgw-ssl redis`
+```bash
+cd $BGW_HOME/test/tutorial
+docker-compose -f docker-compose-tutorial.yml restart bgw-ssl redis
+```
 
 Now no connection to any of the services will be possible without providing a client certificate signed by `$BGW_HOME/certs/CA.pem`. Here is how to provide an example client certificate for `curl,` `mosquitto_sub`  and `wscat`:
 
-`curl -``v`  `--cert $BGW_HOME``/certs/client``.pem --key $BGW_HOME``/certs/client``.key --cacert $BGW_HOME``/certs/CA``.pem -X PUT https:``//bgw-ssl``:8443``/sc/helloworld`  `-d` `'{"name": "helloworld","description": "helloworld-express-app","apis": {"HTTP": "[http://helloworld-express-app:8080](http://helloworld-express-app:8080/)"}, "ttl": 86400}'`  `-H` `"accept: application/json"`  `-H` `"Authorization: Basic dHV0b3JpYWw6dHV0b3JpYWw="`
+```bash
+curl -v --cert $BGW_HOME/certs/client.pem --key $BGW_HOME/certs/client.key --cacert $BGW_HOME/certs/CA.pem -X PUT https://bgw-ssl:8443/sc/helloworld -d '{"name": "helloworld","description": "helloworld-express-app","apis": {"HTTP": "http://helloworld-express-app:8080"}, "ttl": 86400}' -H "accept: application/json" -H "Authorization: Basic dHV0b3JpYWw6dHV0b3JpYWw="
+```
 
-`mosquitto_sub -h bgw-ssl -p 8883 -d -t` `'tutorial'`  `--cafile $BGW_HOME``/certs/CA``.pem --cert $BGW_HOME``/certs/client``.pem --key $BGW_HOME``/certs/client``.key -u tutorial -P tutorial`
+```bash
+mosquitto_sub -h bgw-ssl -p 8883 -d -t 'tutorial' --cafile $BGW_HOME/certs/CA.pem --cert $BGW_HOME/certs/client.pem --key $BGW_HOME/certs/client.key -u tutorial -P tutorial
+```
 
-`wscat --ca $BGW_HOME/certs/CA.pem --cert $BGW_HOME/certs/client.pem --key $BGW_HOME/certs/client.key --connect wss:``//bgw-ssl:9002/?basic_auth=dHV0b3JpYWw6dHV0b3JpYWw`
+```bash
+wscat --ca $BGW_HOME/certs/CA.pem --cert $BGW_HOME/certs/client.pem --key $BGW_HOME/certs/client.key --connect wss://bgw-ssl:9002/?basic_auth=dHV0b3JpYWw6dHV0b3JpYWw
+
+```
