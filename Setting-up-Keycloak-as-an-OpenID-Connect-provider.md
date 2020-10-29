@@ -35,11 +35,11 @@ services:
       - KEYCLOAK_PASSWORD=keycloak
 ```
 
-Refer to  [Keycloak´s Docker Hub](https://hub.docker.com/r/jboss/keycloak/)  page for details.
+Refer to  [Keycloak's Docker Hub](https://hub.docker.com/r/jboss/keycloak/)  page for details.
 
 ### Create a realm
 
-The latest Keycloak documentation can be found  [here](https://www.keycloak.org/documentation.html). Create a new realm within Keycloak with default settings.
+The latest Keycloak documentation can be found [here](https://www.keycloak.org/documentation.html). Create a new realm within Keycloak with default settings.
 
 ### Create a client for Border Gateway
 
