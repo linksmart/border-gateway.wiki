@@ -1,4 +1,4 @@
-If you haven't already, please have a look at the [tutorial](Tutorial) for an example of a full Border Gateway setup.
+If you haven't already, please have a look at the [Tutorial](Tutorial) for an example of a full Border Gateway setup.
 
 ## Set up OpenID Connect provider
 
